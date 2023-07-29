@@ -79,10 +79,14 @@ Template: scala-sbt
     
 ## Areas of ambiguity
 
-# Adding negative numbers to the cart
-I allowed for negative numbers of an object to be added to the cart so that the function may be reused to clear an item from the cart
+#### "Add to cart" API parameters
+I allowed for negative numbers of an object to be added to the cart so that the function may be reused to clear an item from the cart. I also allowed for arbitrary input for the item (rather than a String, or a whole Item).
 
-# Modeling the cart 
-In a real scenario, modeling the cart as a Map of hydrated items paired with their quantity could result in some price issues: what if the price of the item changes? Moreover, if someone malicious is using this library to interact with my store's page, they could use `addToCart` and insert 10 boxes of cheerios at 0.02 cents
+#### Handling errors on the HTTP calls
+I assumed that errors from the network were big enough of a deal that I should allow the exceptions to propagate through the error handler for the caller to deal with.
 
-So in a real use-case I'd model a cart as a `Map[SKU, PositiveNumber[Int]]`, and perform some I/O in order to get the prices in the cart. This would come with the overhead of adding some IO's to the type signatures of the `Cart` methods. It would also require some kind of datastore where we can fetch prices by SKU. But to focus on the example at hand, I assumed that the prices were fixed forever, and that the `addToCart` method is not itself exposed to clients.
+#### Variability in prices 
+I assumed that price of the items may change over the lifetime of the cart.
+
+#### Variability in inventory
+I assumed that more items could be added to the inventory. Because there's no real datastore, this led to a bit of ugly string-typing in http api
